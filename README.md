@@ -159,6 +159,18 @@ It then performs authorized discovery, maps requested features to the user-provi
 - Do not scaffold new project files; copying supplied original files is permitted when required for migration. Ask for explicit approval before authoring any indispensable non-page support file.
 - Check baseline and final route/file inventories and the diff before committing or deploying. Preview first; preserve Production until explicitly approved.
 
+### Multi-tool captures and one canonical GitHub repository
+
+Supply authorized captures from any combination of Playwright, Wget, Browsertrix, ArchiveWeb.page, WARC/WACZ, SingleFile, Save All Resources, ZIP/TAR archives, screenshots, sanitized network logs, or source repositories.
+
+The skill must inventory every accessible file, inspect readable code/data in full with tracked coverage, cross-reference all captures, resolve duplicate/conflicting build versions, map routes and dependencies to original source evidence, and assemble only the original supplied pieces. Binary files are inspected with appropriate tools rather than treated as text. Unreviewed or inaccessible files must be recorded, not silently skipped.
+
+When a piece is missing, the agent must identify the exact dependency and provide targeted authorized capture instructions. Additional uploads are merged into the same evidence set; no invented pages or placeholder functionality.
+
+After the first usable authorized upload, the agent creates a dedicated **private** project repository under the user's standing authorization, unless an existing project repository has been designated. Safe original files, assembled website files, provenance, coverage, route/feature maps, test results, and the missing-data checklist are committed there. Evidence records are kept outside the deployable web root. Secrets, private session data, unauthorized content, and unsupported large files must be excluded or handled through approved safe storage. Verify actual uploads and document exclusions.
+
+All later sessions start from that repository's verified branch and commit, not chat memory or repeated uploads. The agent retrieves the existing project and evidence directly from Git, updates it with any new supplied captures, and continues from the recorded state. Public publication and Production deployment still require separate explicit approval.
+
 See [SKILL.md](SKILL.md) for the complete mandatory policy.
 
 ## File map
