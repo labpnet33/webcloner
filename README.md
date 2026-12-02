@@ -2,7 +2,7 @@
 
 An interactive **SKILL.md** and a **Linux browser-based downloader**. The downloader accepts an HTTP(S) URL, visits publicly accessible pages in Playwright, saves page content and assets, scans for referenced public static resources, and makes a ZIP.
 
-> Only capture or reproduce websites you own or are authorized to mirror. For other websites, use public pages as visual references for an original implementation. No login, paywall, anti-bot, or access-control bypass is included.
+> Only capture or reproduce websites you own or are authorized to mirror. For other websites, limit this skill to lawful public discovery. Rebuild only from authorized source and capture data supplied or designated by the user. No login, paywall, anti-bot, or access-control bypass is included.
 
 ## Install on Ubuntu
 
@@ -126,7 +126,7 @@ After each batch, view `captures/full-site/playwright/report.txt`. It shows the 
 
 The downloader has **bounded** default limits: 40 pages, 3 link levels, 2500 resources, 800 MB total, 35 MB/file, 700 ms between pages. Raise them with the flags if you have permission and capacity.
 
-This is not the original server source code. A captured HTML/JavaScript snapshot cannot automatically reproduce a proprietary backend, private APIs, database, sign-in, premium services, or video processing. Rebuild needed functionality independently or migrate actual source you are authorized to use.
+This is not the original server source code. A captured HTML/JavaScript snapshot cannot automatically reproduce a proprietary backend, private APIs, database, sign-in, premium services, or video processing. Migrate only the actual authorized implementation supplied by the user. Report missing functionality as blocked; do not independently rebuild it under this skill.
 
 ## Update the script on your Linux server
 
@@ -149,7 +149,17 @@ Load SKILL.md in a compatible coding agent. If you invoke the skill without prov
 
 > Which website do you want to rebuild? Please share its URL.
 
-It then performs authorized discovery, plans original/migrated functionality, sets up GitHub and Vercel Preview, tests results, and asks for approval before production.
+It then performs authorized discovery, maps requested features to the user-provided source evidence, integrates only supported existing or captured implementations, sets up GitHub and Vercel Preview, tests results, and asks for approval before production.
+
+### Strict source-only policy (mandatory)
+
+- No invented pages, routes, screens, placeholders, substitute features, or mock implementations, even when asked to add a new feature or complete a website.
+- Work only from authorized files, captures, archives and repository data explicitly supplied or designated by the user. Reuse original captured implementations and existing routing; modify existing integration points only.
+- Missing source, assets or backend behavior must be reported as blocked, not filled with guessed code. Continue other supported work and request the specific missing capture data.
+- Do not scaffold new project files; copying supplied original files is permitted when required for migration. Ask for explicit approval before authoring any indispensable non-page support file.
+- Check baseline and final route/file inventories and the diff before committing or deploying. Preview first; preserve Production until explicitly approved.
+
+See [SKILL.md](SKILL.md) for the complete mandatory policy.
 
 ## File map
 
