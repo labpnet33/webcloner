@@ -1,11 +1,9 @@
 #!/usr/bin/env python3
 """Bounded public static asset recovery. Never executes captured source."""
 import argparse
-import contextlib
 import fcntl
 import hashlib
 import json
-import os
 import re
 import sqlite3
 import sys
@@ -35,7 +33,7 @@ def origin(url):
 
 def normalize(raw, base, scope):
     try:
-        if not raw or raw.startswith(("#", "data:", "blob:")) or "\\" in raw:
+        if not isinstance(raw, str) or not raw or raw.startswith(("#", "data:", "blob:")) or "\\" in raw:
             return None
         u = urlsplit(urljoin(base, raw))
         path = unquote(u.path)
@@ -302,7 +300,7 @@ class Recovery:
         for row in rows:
             counts[row["status"]] = counts.get(row["status"], 0) + 1
         report = {"version": 1, "origin": list(self.scope), "counts": counts,
-                  "complete_for_discovered_urls": all(r["status"] == "ok" for r in rows) and len(rows) < self.a.max_discovered,
+                  "complete_for_discovered_urls": bool(rows) and all(r["status"] == "ok" for r in rows) and len(rows) < self.a.max_discovered,
                   "assets": rows,
                   "limitations": ["Static references are heuristic; dynamic URLs and private backend are not recovered.",
                                   "Only same-origin, query-free public static files are eligible.",
@@ -317,7 +315,9 @@ class Recovery:
                     continue
                 local = r.get("local")
                 p = safe_local(self.a.baseline.parent, local) if isinstance(local, str) else None
-                baseline[r["url"]] = r.get("sha256") or (digest(p) if p else None)
+                u = normalize(r["url"], self.base, self.scope)
+                if u:
+                    baseline[u] = r.get("sha256") or (digest(p) if p else None)
             current = {r["url"]: r["sha256"] for r in rows if r["status"] == "ok"}
             atomic_json(self.root / "comparison.json", {
                 "new_urls": sorted(current.keys() - baseline.keys()),
