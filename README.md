@@ -183,3 +183,71 @@ See [SKILL.md](SKILL.md) for the complete mandatory policy.
 Run help:
 
     ./scripts/capture-site.sh --help
+
+
+## Universal Linux capture and missing-data recovery
+
+Use only for public resources you own or are authorized to capture. Python 3.9+
+is required; the recovery-only command needs no pip packages or Node.js.
+Existing capture engines and commands remain unchanged.
+
+Full capture (Playwright + Wget + Browsertrix, followed by recursive recovery):
+
+    bash scripts/capture-universal.sh full https://example.com/ \
+      --out "$HOME/example-capture" --confirm-authorized \
+      --pages 100 --depth 5 --quota-mb 1000 -- --max-assets 5000
+
+Resume full mode with the same output and add --resume before the separator.
+If an engine fails, the wrapper still attempts recovery from the available
+Playwright manifest and returns nonzero; read both engine and recovery reports.
+
+Recover only known missing files without recapturing pages:
+
+    bash scripts/capture-universal.sh recover https://example.com/assets/ \
+      --out "$HOME/example-recovery" --confirm-authorized \
+      --seed-file missing-assets.txt --zip
+
+Seed lists accept one literal URL, relative path or filename per line; use the
+observed asset directory as the base for bare names. No guessed URL enumeration.
+Use --manifest /path/to/playwright/manifest.json to reuse local captured assets,
+scan their static references and download only missing eligible dependencies.
+Use --seed multiple times for individually identified files.
+Use --dry-run to ingest locally and show the discovered queue without HTTP.
+
+The same output directory resumes automatically: completed objects are verified
+by SHA-256, failed and interrupted entries are retried on the next run, and
+pending entries are retained. --refresh revalidates existing URLs with
+ETag/Last-Modified where available. --baseline /path/to/old/manifest.json
+produces a URL/hash comparison (absence is not proof of removal). The transfer
+quota is per invocation, not a total disk limit; locally imported files and
+historical versions consume disk space. Use a dedicated private output folder.
+
+Outputs: state.sqlite (persistent queue), objects/ (content-addressed originals),
+manifest.json (URL-to-object map, SHA-256, errors and counts), comparison.json
+(optional), recovery.zip (optional, successful current objects and reports).
+The ZIP is a data archive, not an assembled website. Preserve URL-to-file
+provenance when importing originals. Do not commit captures to this repository.
+
+Offline course/registry audit comparison, when authorized JSON audits already
+exist:
+
+    python3 scripts/compare-audits.py original.json baseline.json --out "$HOME/audit-diff"
+
+It compares track and module IDs, module links, labs, device/task/check counts,
+lesson/question counts where present, and question identity/answer differences
+when both inputs include question arrays. It exports no question text.
+Review candidate-chunks.txt before using it as --seed-file with the observed
+original asset base. Different build hashes alone do not prove missing features.
+
+Limits: same-origin, query-free static references only; robots.txt respected,
+redirects not followed, 401/403/429 stop requests, no session cookies or login.
+References are heuristic, not a guarantee of all dynamic chunks or backend
+data. The course comparison consumes existing audits, not arbitrary JS runtime
+registries; it does not execute captured code, create pages, migrate questions,
+modify target repositories, or deploy anything. Keep existing site-specific
+reconciliation tools separate when semantic runtime verification is required.
+
+Offline tests:
+
+    python3 -m unittest discover -s scripts/tests -p 'test_recovery.py'
+    bash -n scripts/capture-universal.sh
