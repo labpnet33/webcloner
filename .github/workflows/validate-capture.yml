@@ -25,10 +25,16 @@ jobs:
           bash -n scripts/capture-site.sh
           bash -n scripts/capture-extra.sh
           bash -n scripts/capture-all.sh
+          bash -n scripts/capture-universal.sh
       - name: Validate Node syntax
         run: node --check scripts/capture-site.cjs
       - name: Verify resume behavior with mock browser and HTTP
         run: node --test scripts/tests/resume.test.cjs
+      - name: Test offline Python recovery
+        run: |
+          python3 -m py_compile scripts/recover-assets.py scripts/compare-audits.py
+          python3 -m unittest discover -s scripts/tests -p 'test_recovery.py'
+          bash scripts/capture-universal.sh --help
       - name: Verify help entrypoint works without installing dependencies
         run: |
           bash scripts/capture-site.sh --help
